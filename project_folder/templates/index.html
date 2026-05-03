@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <!-- Important for phone responsiveness -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Barangay Bagumbayan Pequeno's Chatbot</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        :root {
+            --main-blue: #2f7de1;
+            --dark-blue: #2468c4;
+            --light-blue: #cfe8ff;
+            --sidebar-blue: #d7e9ff;
+            --sidebar-hover: #b9dcff;
+            --bot-gray: #e9ecef;
+            --page-bg: #f4f4f4;
+            --text-dark: #111;
+            --danger: #dc3545;
+            --success: #198754;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: var(--page-bg);
+            overflow: hidden;
+        }
+
+        .topbar {
+            width: 100%;
+            height: 60px;
+            background: white;
+            border-bottom: 1px solid #d6d6d6;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+        }
+
+        .menu-btn {
+            width: 35px;
+            height: 28px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .menu-btn span {
+            display: block;
+            height: 4px;
+            width: 100%;
+            background: var(--main-blue);
+            border-radius: 5px;
+        }
+
+        .topbar h2 {
+            color: var(--main-blue);
+            font-size: 20px;
+            white-space: nowrap;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -260px;
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-blue);
+            color: var(--text-dark);
+            z-index: 200;
+            transition: 0.3s ease;
+            padding: 20px;
+            box-shadow: 4px 0 12px rgba(0,0,0,0.18);
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(47, 125, 225, 0.35);
+        }
+
+        .sidebar-header .logo {
+            width: 42px;
+            height: 42px;
+            background: var(--main-blue);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header h3 {
+            font-size: 16px;
+            line-height: 20px;
+            color: var(--text-dark);
+        }
+
+        .close-btn {
+            margin-left: auto;
+            font-size: 25px;
+            cursor: pointer;
+            color: var(--main-blue);
+            font-weight: bold;
+        }
+
+        .sidebar p {
+            font-size: 12px;
+            color: #3b5f8f;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-dark);
+            text-decoration: none;
+            padding: 12px 8px;
+            font-size: 15px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .sidebar a:hover {
+            background: var(--sidebar-hover);
+        }
+
+        .menu-icon {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .menu-icon-text {
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--main-blue);
+            flex-shrink: 0;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.35);
+            z-index: 150;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        .main {
+            margin-top: 60px;
+            height: calc(100vh - 60px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            background: var(--page-bg);
+        }
+
+        .landing {
+            width: min(90vw, 750px);
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 1px solid #ddd;
+        }
+
+        .landing-header {
+            background: var(--main-blue);
+            color: white;
+            text-align: center;
+            padding: 35px 20px;
+        }
+
+        .landing-header h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .landing-header p {
+            font-size: 17px;
+            line-height: 26px;
+        }
+
+        .landing-body {
+            padding: 35px 25px;
+            text-align: center;
+            background: white;
+        }
+
+        .landing-body p {
+            color: #444;
+            margin-bottom: 25px;
+            line-height: 25px;
+        }
+
+        .start-btn {
+            background: var(--main-blue);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .start-btn:hover {
+            background: var(--dark-blue);
+        }
+
+        .chat-container {
+            width: min(90vw, 750px);
+            height: min(80vh, 620px);
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: var(--main-blue);
+            color: white;
+            min-height: 115px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            flex-shrink: 0;
+        }
+
+        .chat-header h3 {
+            font-size: 22px;
+            margin-bottom: 10px;
+            line-height: 28px;
+        }
+
+        .chat-header p {
+            font-size: 15px;
+            line-height: 22px;
+        }
+
+        .chat-box {
+            flex: 1;
+            padding: 20px 16px;
+            overflow-y: auto;
+            background: white;
+            min-height: 0;
+        }
+
+        .message-row {
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 14px;
+            width: 100%;
+            gap: 8px;
+        }
+
+        .message-row.user {
+            justify-content: flex-end;
+        }
+
+        .message-row.bot {
+            justify-content: flex-start;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .bot-avatar {
+            background: var(--main-blue);
+            color: white;
+        }
+
+        .user-avatar {
+            background: var(--light-blue);
+            color: #111;
+            border: 1px solid #9fc8f7;
+        }
+
+        .message {
+            max-width: 82%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 22px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .message-row.bot .message {
+            background: var(--bot-gray);
+            color: var(--text-dark);
+        }
+
+        .message-row.user .message {
+            background: var(--light-blue);
+            color: var(--text-dark);
+            text-align: right;
+        }
+
+        .input-area {
+            border-top: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+            background: white;
+            flex-shrink: 0;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 14px 12px;
+            border: 2px solid #333;
+            outline: none;
+            background: white;
+            border-radius: 4px;
+            font-size: 15px;
+            min-width: 0;
+        }
+
+        .send-btn {
+            min-width: 70px;
+            height: 48px;
+            border: none;
+            background: var(--main-blue);
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0 14px;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            background: var(--dark-blue);
+        }
+
+        .login-container {
+            width: min(90vw, 420px);
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 1px solid #ddd;
+        }
+
+        .login-header {
+            background: var(--main-blue);
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+        }
+
+        .login-header h2 {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .login-header p {
+            font-size: 14px;
+        }
+
+        .login-body {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .login-body input {
+            padding: 13px;
+            border: 1px solid #aaa;
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .login-btn {
+            background: var(--main-blue);
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .login-btn:hover {
+            background: var(--dark-blue);
+        }
+
+        .login-error {
+            color: var(--danger);
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .admin-container {
+            width: min(90vw, 950px);
+            height: min(82vh, 680px);
+            background: white;
+            border-radius: 10px;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 1px solid #ddd;
+        }
+
+        .admin-header {
+            background: var(--main-blue);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .admin-header h2 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .admin-header p {
+            font-size: 15px;
+        }
+
+        .admin-body {
+            padding: 25px;
+        }
+
+        .admin-top-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+        }
+
+        .admin-section {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .admin-section h3 {
+            color: var(--main-blue);
+            margin-bottom: 15px;
+        }
+
+        .admin-section label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .admin-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .admin-form input,
+        .admin-section textarea {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #aaa;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        .admin-section textarea {
+            width: 100%;
+            min-height: 90px;
+            resize: vertical;
+            margin-bottom: 12px;
+            line-height: 20px;
+        }
+
+        .admin-btn {
+            border: none;
+            padding: 11px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            background: var(--main-blue);
+            font-size: 14px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .admin-btn:hover {
+            background: var(--dark-blue);
+        }
+
+        .save-btn {
+            background: var(--success);
+        }
+
+        .save-btn:hover {
+            background: #146c43;
+        }
+
+        .delete-btn {
+            background: var(--danger);
+        }
+
+        .delete-btn:hover {
+            background: #bb2d3b;
+        }
+
+        .edit-btn {
+            background: #f0ad4e;
+        }
+
+        .edit-btn:hover {
+            background: #d79535;
+        }
+
+        .announcement-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .announcement-list li {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .announcement-text {
+            flex: 1;
+            line-height: 22px;
+        }
+
+        .announcement-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .office-preview {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            line-height: 22px;
+            margin-bottom: 12px;
+        }
+
+        /* Custom Modal */
+        .custom-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .custom-modal.hidden {
+            display: none;
+        }
+
+        .custom-modal-box {
+            width: min(90vw, 390px);
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.25);
+        }
+
+        .custom-modal-box h3 {
+            color: var(--main-blue);
+            margin-bottom: 12px;
+            font-size: 22px;
+        }
+
+        .custom-modal-box p {
+            color: #333;
+            line-height: 22px;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-height: 700px) {
+            .chat-container {
+                height: calc(100vh - 90px);
+            }
+
+            .chat-header {
+                min-height: 95px;
+            }
+
+            .chat-header h3 {
+                font-size: 18px;
+                line-height: 24px;
+            }
+
+            .chat-header p {
+                font-size: 14px;
+            }
+
+            .admin-container {
+                height: calc(100vh - 90px);
+            }
+        }
+
+        @media (max-width: 800px) {
+            html,
+            body {
+                height: 100dvh;
+                overflow: hidden;
+            }
+
+            .topbar {
+                height: 55px;
+                padding: 0 14px;
+            }
+
+            .menu-btn {
+                width: 30px;
+                height: 24px;
+                margin-right: 12px;
+            }
+
+            .menu-btn span {
+                height: 3.5px;
+            }
+
+            .topbar h2 {
+                font-size: 17px;
+            }
+
+            .main {
+                margin-top: 55px;
+                height: calc(100dvh - 55px);
+                padding: 8px;
+                align-items: center;
+            }
+
+            .landing,
+            .login-container {
+                width: 100%;
+                border-radius: 10px;
+            }
+
+            .landing-header {
+                padding: 28px 16px;
+            }
+
+            .landing-header h1 {
+                font-size: 23px;
+                line-height: 31px;
+            }
+
+            .landing-header p {
+                font-size: 14px;
+                line-height: 22px;
+            }
+
+            .landing-body {
+                padding: 28px 18px;
+            }
+
+            .landing-body p {
+                font-size: 14px;
+                line-height: 22px;
+            }
+
+            .chat-container {
+                width: 100%;
+                height: calc(100dvh - 72px);
+                border-radius: 10px;
+            }
+
+            .chat-header {
+                min-height: 88px;
+                padding: 12px 14px;
+            }
+
+            .chat-header h3 {
+                font-size: 16px;
+                line-height: 22px;
+                margin-bottom: 6px;
+            }
+
+            .chat-header p {
+                font-size: 12px;
+                line-height: 18px;
+            }
+
+            .chat-box {
+                padding: 14px 10px;
+            }
+
+            .message-row {
+                margin-bottom: 12px;
+                gap: 7px;
+            }
+
+            .avatar {
+                width: 30px;
+                height: 30px;
+                font-size: 14px;
+            }
+
+            .message {
+                max-width: 82%;
+                font-size: 13px;
+                line-height: 20px;
+                padding: 11px 13px;
+            }
+
+            .input-area {
+                padding: 10px;
+                gap: 8px;
+            }
+
+            .input-area input {
+                font-size: 14px;
+                padding: 12px 10px;
+            }
+
+            .send-btn {
+                min-width: 62px;
+                height: 44px;
+                font-size: 14px;
+                padding: 0 10px;
+            }
+
+            .sidebar {
+                width: 245px;
+                left: -245px;
+            }
+
+            .admin-container {
+                width: 100%;
+                height: calc(100dvh - 72px);
+            }
+
+            .admin-header {
+                padding: 20px 15px;
+            }
+
+            .admin-header h2 {
+                font-size: 22px;
+            }
+
+            .admin-body {
+                padding: 15px;
+            }
+
+            .admin-form {
+                flex-direction: column;
+            }
+
+            .announcement-list li {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .announcement-actions {
+                width: 100%;
+            }
+
+            .announcement-actions button {
+                flex: 1;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .topbar h2 {
+                font-size: 15px;
+            }
+
+            .chat-header h3 {
+                font-size: 15px;
+            }
+
+            .chat-header p {
+                font-size: 11px;
+            }
+
+            .message {
+                max-width: 80%;
+                font-size: 12.5px;
+            }
+
+            .avatar {
+                width: 28px;
+                height: 28px;
+                font-size: 13px;
+            }
+
+            .send-btn {
+                min-width: 56px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar">
+        <div class="menu-btn" onclick="openSidebar()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <h2>Bagumbayan Bot</h2>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">AI</div>
+            <h3>Chatbot<br>Assistance</h3>
+            <div class="close-btn" onclick="closeSidebar()">×</div>
+        </div>
+
+        <p>MAIN MENU</p>
+
+        <a href="#" onclick="showLanding()">
+            <img src="{{ url_for('static', filename='icons/home.png') }}" alt="Home" class="menu-icon">
+            <span>Home</span>
+        </a>
+
+        <a href="#" onclick="showChat()">
+            <img src="{{ url_for('static', filename='icons/chatbot.png') }}" alt="Chatbot" class="menu-icon">
+            <span>Chatbot</span>
+        </a>
+
+        <a href="#" onclick="showLogin()">
+            <img src="{{ url_for('static', filename='icons/admin.png') }}" alt="Admin" class="menu-icon">
+            <span>Admin</span>
+        </a>
+
+        <a href="#">
+            <span class="menu-icon-text">i</span>
+            <span>About</span>
+        </a>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <div class="main">
+
+        <div class="landing" id="landingPage">
+            <div class="landing-header">
+                <h1>Barangay Bagumbayan Pequeno's Chatbot</h1>
+                <p>Ask about clearance, certificate, blotter, schedule, services, and announcements</p>
+            </div>
+
+            <div class="landing-body">
+                <p>
+                    Welcome to <b>Barangay Bagumbayan Pequeno's Chatbot</b>.
+                    This system helps residents ask about barangay services,
+                    requirements, schedules, announcements, and other public assistance.
+                </p>
+                <button class="start-btn" onclick="showChat()">Start Chat</button>
+            </div>
+        </div>
+
+        <div class="chat-container hidden" id="chatPage">
+            <div class="chat-header">
+                <h3>Barangay Bagumbayan Pequeno's Chatbot</h3>
+                <p>Ask about clearance, certificate, blotter, schedule, services, and announcements</p>
+            </div>
+
+            <div class="chat-box" id="chatBox">
+                <div class="message-row bot">
+                    <div class="avatar bot-avatar">🤖</div>
+                    <div class="message">
+                        Hello! How can I help you today?
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <input
+                    type="text"
+                    id="userInput"
+                    placeholder="Type your message here..."
+                    onkeypress="handleKeyPress(event)"
+                >
+                <button class="send-btn" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+
+        <div class="login-container hidden" id="loginPage">
+            <div class="login-header">
+                <h2>Admin Login</h2>
+                <p>Please login to access the admin panel.</p>
+            </div>
+
+            <div class="login-body">
+                <input type="text" id="adminUsername" placeholder="Username">
+                <input type="password" id="adminPassword" placeholder="Password">
+
+                <button class="login-btn" onclick="adminLogin()">Login</button>
+
+                <p class="login-error" id="loginError"></p>
+            </div>
+        </div>
+
+        <div class="admin-container hidden" id="adminPage">
+            <div class="admin-header">
+                <h2>Admin Panel</h2>
+            </div>
+
+            <div class="admin-body">
+
+                <div class="admin-top-actions">
+                    <button class="admin-btn delete-btn" onclick="adminLogout()">Logout</button>
+                </div>
+
+                <div class="admin-section">
+                    <h3>Announcements</h3>
+
+                    <div class="admin-form">
+                        <input type="text" id="announcementInput" placeholder="Enter announcement here...">
+                        <button class="admin-btn" onclick="addAnnouncement()">Add</button>
+                    </div>
+
+                    <ul class="announcement-list" id="announcementList"></ul>
+                </div>
+
+                <div class="admin-section">
+                    <h3>Editable Chatbot Information</h3>
+
+                    <label><b>Barangay Clearance Requirements</b></label>
+                    <textarea id="clearanceInput"></textarea>
+                    <button class="admin-btn save-btn" onclick="saveBotInfo('clearance')">Save</button>
+                    <button class="admin-btn delete-btn" onclick="resetBotInfo('clearance')">Reset</button>
+
+                    <br><br>
+
+                    <label><b>Barangay Certificate Requirements</b></label>
+                    <textarea id="certificateInput"></textarea>
+                    <button class="admin-btn save-btn" onclick="saveBotInfo('certificate')">Save</button>
+                    <button class="admin-btn delete-btn" onclick="resetBotInfo('certificate')">Reset</button>
+
+                    <br><br>
+
+                    <label><b>Barangay Blotter</b></label>
+                    <textarea id="blotterInput"></textarea>
+                    <button class="admin-btn save-btn" onclick="saveBotInfo('blotter')">Save</button>
+                    <button class="admin-btn delete-btn" onclick="resetBotInfo('blotter')">Reset</button>
+
+                    <br><br>
+
+                    <label><b>Barangay Clearance Validity</b></label>
+                    <textarea id="validityInput"></textarea>
+                    <button class="admin-btn save-btn" onclick="saveBotInfo('validity')">Save</button>
+                    <button class="admin-btn delete-btn" onclick="resetBotInfo('validity')">Reset</button>
+
+                    <br><br>
+
+                    <label><b>Services</b></label>
+                    <textarea id="servicesInput"></textarea>
+                    <button class="admin-btn save-btn" onclick="saveBotInfo('services')">Save</button>
+                    <button class="admin-btn delete-btn" onclick="resetBotInfo('services')">Reset</button>
+                </div>
+
+                <div class="admin-section">
+                    <h3>Office Hours</h3>
+
+                    <div class="office-preview" id="officeHoursPreview"></div>
+
+                    <textarea id="officeHoursInput" placeholder="Enter office hours..."></textarea>
+
+                    <button class="admin-btn save-btn" onclick="saveOfficeHours()">Save Office Hours</button>
+                    <button class="admin-btn delete-btn" onclick="resetOfficeHours()">Reset</button>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Custom Confirmation / Success Modal -->
+    <div class="custom-modal hidden" id="customModal">
+        <div class="custom-modal-box">
+            <h3 id="modalTitle">Confirm Action</h3>
+            <p id="modalMessage">Are you sure?</p>
+
+            <div class="modal-buttons" id="modalButtons">
+                <button class="admin-btn save-btn" id="modalConfirmBtn">Yes</button>
+                <button class="admin-btn delete-btn" onclick="closeModal()">Cancel</button>
+            </div>
+
+            <button class="admin-btn save-btn hidden" id="modalOkBtn" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        const defaultOfficeHours = "The barangay office is open from Monday to Friday, 8:00 AM to 5:00 PM.";
+
+        const defaultBotInfo = {
+            clearance: "The requirements for barangay clearance are:<br>1. Valid ID<br>2. Proof of residence<br>3. Payment of the required fee",
+
+            certificate: "The requirements for barangay certificate are:<br>1. Valid ID<br>2. Proof of residence<br>3. Purpose of request<br>Additional requirements may be needed depending on the type of certificate.",
+
+            blotter: "To file a barangay blotter, you may visit the barangay office and report the incident.<br>Please bring a valid ID and provide the complete details of the incident, such as:<br>1. Date and time of the incident<br>2. Location of the incident<br>3. Persons involved<br>4. Clear statement of what happened.",
+
+            validity: "A Barangay Clearance is typically valid for six months to one year. However, many institutions prefer a clearance issued within the last 3 to 6 months.",
+
+            services: "The barangay offers services such as barangay clearance, barangay certificate, barangay blotter, certification, announcements, and other public assistance."
+        };
+
+        let modalAction = null;
+
+        function showConfirmModal(title, message, action) {
+            modalAction = action;
+
+            document.getElementById("modalTitle").innerText = title;
+            document.getElementById("modalMessage").innerText = message;
+
+            document.getElementById("modalButtons").classList.remove("hidden");
+            document.getElementById("modalOkBtn").classList.add("hidden");
+
+            document.getElementById("customModal").classList.remove("hidden");
+        }
+
+        function showSuccessModal(message) {
+            modalAction = null;
+
+            document.getElementById("modalTitle").innerText = "Success";
+            document.getElementById("modalMessage").innerText = message;
+
+            document.getElementById("modalButtons").classList.add("hidden");
+            document.getElementById("modalOkBtn").classList.remove("hidden");
+
+            document.getElementById("customModal").classList.remove("hidden");
+        }
+
+        function showMessageModal(title, message) {
+            modalAction = null;
+
+            document.getElementById("modalTitle").innerText = title;
+            document.getElementById("modalMessage").innerText = message;
+
+            document.getElementById("modalButtons").classList.add("hidden");
+            document.getElementById("modalOkBtn").classList.remove("hidden");
+
+            document.getElementById("customModal").classList.remove("hidden");
+        }
+
+        function closeModal() {
+            document.getElementById("customModal").classList.add("hidden");
+            modalAction = null;
+        }
+
+        document.getElementById("modalConfirmBtn").addEventListener("click", function () {
+            if (modalAction) {
+                modalAction();
+            }
+        });
+
+        function escapeHTML(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function formatAdminText(text) {
+            return escapeHTML(text).replace(/\n/g, "<br>");
+        }
+
+        function openSidebar() {
+            document.getElementById("sidebar").classList.add("active");
+            document.getElementById("overlay").classList.add("active");
+        }
+
+        function closeSidebar() {
+            document.getElementById("sidebar").classList.remove("active");
+            document.getElementById("overlay").classList.remove("active");
+        }
+
+        function hideAllPages() {
+            document.getElementById("landingPage").classList.add("hidden");
+            document.getElementById("chatPage").classList.add("hidden");
+            document.getElementById("loginPage").classList.add("hidden");
+            document.getElementById("adminPage").classList.add("hidden");
+        }
+
+        function showChat() {
+            hideAllPages();
+            document.getElementById("chatPage").classList.remove("hidden");
+            closeSidebar();
+        }
+
+        function showLanding() {
+            hideAllPages();
+            document.getElementById("landingPage").classList.remove("hidden");
+            closeSidebar();
+        }
+
+        function showLogin() {
+            hideAllPages();
+            document.getElementById("loginPage").classList.remove("hidden");
+            closeSidebar();
+
+            document.getElementById("adminUsername").value = "";
+            document.getElementById("adminPassword").value = "";
+            document.getElementById("loginError").innerText = "";
+        }
+
+        function adminLogin() {
+            const username = document.getElementById("adminUsername").value.trim();
+            const password = document.getElementById("adminPassword").value.trim();
+            const error = document.getElementById("loginError");
+
+            if (username === "admin" && password === "admin123") {
+                localStorage.setItem("adminLoggedIn", "true");
+                showAdmin();
+            } else {
+                error.innerText = "Invalid username or password.";
+            }
+        }
+
+        function adminLogout() {
+            localStorage.removeItem("adminLoggedIn");
+            showLogin();
+        }
+
+        function showAdmin() {
+            const isLoggedIn = localStorage.getItem("adminLoggedIn");
+
+            if (isLoggedIn !== "true") {
+                showLogin();
+                return;
+            }
+
+            hideAllPages();
+            document.getElementById("adminPage").classList.remove("hidden");
+            closeSidebar();
+            loadAdminData();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        }
+
+        document.addEventListener("keydown", function(event) {
+            const loginPage = document.getElementById("loginPage");
+
+            if (!loginPage.classList.contains("hidden") && event.key === "Enter") {
+                adminLogin();
+            }
+        });
+
+        function addMessage(message, sender) {
+            const chatBox = document.getElementById("chatBox");
+
+            const row = document.createElement("div");
+            row.classList.add("message-row", sender);
+
+            if (sender === "user") {
+                row.innerHTML = `
+                    <div class="message">
+                        ${escapeHTML(message)}
+                    </div>
+                    <div class="avatar user-avatar">👤</div>
+                `;
+            } else {
+                row.innerHTML = `
+                    <div class="avatar bot-avatar">🤖</div>
+                    <div class="message">
+                        ${message}
+                    </div>
+                `;
+            }
+
+            chatBox.appendChild(row);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function getAnnouncements() {
+            return JSON.parse(localStorage.getItem("announcements")) || [];
+        }
+
+        function saveAnnouncements(announcements) {
+            localStorage.setItem("announcements", JSON.stringify(announcements));
+        }
+
+        function addAnnouncement() {
+            const input = document.getElementById("announcementInput");
+            const announcement = input.value.trim();
+
+            if (announcement === "") {
+                showMessageModal("Notice", "Please enter an announcement.");
+                return;
+            }
+
+            showConfirmModal("Add Announcement", "Are you sure you want to add this announcement?", function () {
+                const announcements = getAnnouncements();
+                announcements.push(announcement);
+                saveAnnouncements(announcements);
+
+                input.value = "";
+                loadAnnouncements();
+                closeModal();
+                showSuccessModal("Announcement successfully added.");
+            });
+        }
+
+        function editAnnouncement(index) {
+            const announcements = getAnnouncements();
+            const currentText = announcements[index];
+
+            const newText = prompt("Edit announcement:", currentText);
+
+            if (newText === null) {
+                return;
+            }
+
+            if (newText.trim() === "") {
+                showMessageModal("Notice", "Announcement cannot be empty.");
+                return;
+            }
+
+            showConfirmModal("Save Announcement", "Are you sure you want to save this edited announcement?", function () {
+                announcements[index] = newText.trim();
+                saveAnnouncements(announcements);
+                loadAnnouncements();
+                closeModal();
+                showSuccessModal("Announcement successfully saved.");
+            });
+        }
+
+        function deleteAnnouncement(index) {
+            showConfirmModal("Delete Announcement", "Are you sure you want to delete this announcement?", function () {
+                const announcements = getAnnouncements();
+                announcements.splice(index, 1);
+                saveAnnouncements(announcements);
+                loadAnnouncements();
+                closeModal();
+                showSuccessModal("Announcement successfully deleted.");
+            });
+        }
+
+        function loadAnnouncements() {
+            const list = document.getElementById("announcementList");
+            const announcements = getAnnouncements();
+
+            list.innerHTML = "";
+
+            if (announcements.length === 0) {
+                list.innerHTML = "<li>No announcements added yet.</li>";
+                return;
+            }
+
+            announcements.forEach((announcement, index) => {
+                const li = document.createElement("li");
+
+                li.innerHTML = `
+                    <div class="announcement-text">${escapeHTML(announcement)}</div>
+                    <div class="announcement-actions">
+                        <button class="admin-btn edit-btn" onclick="editAnnouncement(${index})">Edit</button>
+                        <button class="admin-btn delete-btn" onclick="deleteAnnouncement(${index})">Delete</button>
+                    </div>
+                `;
+
+                list.appendChild(li);
+            });
+        }
+
+        function getOfficeHours() {
+            return localStorage.getItem("officeHours") || defaultOfficeHours;
+        }
+
+        function saveOfficeHours() {
+            const input = document.getElementById("officeHoursInput");
+            const officeHours = input.value.trim();
+
+            if (officeHours === "") {
+                showMessageModal("Notice", "Office hours cannot be empty.");
+                return;
+            }
+
+            showConfirmModal("Save Office Hours", "Are you sure you want to save the office hours?", function () {
+                localStorage.setItem("officeHours", officeHours);
+                loadOfficeHours();
+                closeModal();
+                showSuccessModal("Office hours successfully saved.");
+            });
+        }
+
+        function resetOfficeHours() {
+            showConfirmModal("Reset Office Hours", "Are you sure you want to reset office hours to default?", function () {
+                localStorage.removeItem("officeHours");
+                loadOfficeHours();
+                closeModal();
+                showSuccessModal("Office hours successfully reset.");
+            });
+        }
+
+        function loadOfficeHours() {
+            const officeHours = getOfficeHours();
+
+            document.getElementById("officeHoursPreview").innerHTML = escapeHTML(officeHours);
+            document.getElementById("officeHoursInput").value = officeHours;
+        }
+
+        function getBotInfo(key) {
+            return localStorage.getItem("botInfo_" + key) || defaultBotInfo[key];
+        }
+
+        function saveBotInfo(key) {
+            let inputId = "";
+
+            if (key === "clearance") inputId = "clearanceInput";
+            if (key === "certificate") inputId = "certificateInput";
+            if (key === "blotter") inputId = "blotterInput";
+            if (key === "validity") inputId = "validityInput";
+            if (key === "services") inputId = "servicesInput";
+
+            const value = document.getElementById(inputId).value.trim();
+
+            if (value === "") {
+                showMessageModal("Notice", "This field cannot be empty.");
+                return;
+            }
+
+            showConfirmModal("Save Changes", "Are you sure you want to save this information?", function () {
+                localStorage.setItem("botInfo_" + key, value);
+                loadBotInfo();
+                closeModal();
+                showSuccessModal("Information successfully saved.");
+            });
+        }
+
+        function resetBotInfo(key) {
+            showConfirmModal("Reset Information", "Are you sure you want to reset this information to default?", function () {
+                localStorage.removeItem("botInfo_" + key);
+                loadBotInfo();
+                closeModal();
+                showSuccessModal("Information successfully reset.");
+            });
+        }
+
+        function loadBotInfo() {
+            document.getElementById("clearanceInput").value = getBotInfo("clearance").replaceAll("<br>", "\n");
+            document.getElementById("certificateInput").value = getBotInfo("certificate").replaceAll("<br>", "\n");
+            document.getElementById("blotterInput").value = getBotInfo("blotter").replaceAll("<br>", "\n");
+            document.getElementById("validityInput").value = getBotInfo("validity").replaceAll("<br>", "\n");
+            document.getElementById("servicesInput").value = getBotInfo("services").replaceAll("<br>", "\n");
+        }
+
+        function loadAdminData() {
+            loadAnnouncements();
+            loadOfficeHours();
+            loadBotInfo();
+        }
+
+        function getAnnouncementsReply() {
+            const announcements = getAnnouncements();
+
+            if (announcements.length === 0) {
+                return "There are no current announcements.";
+            }
+
+            let reply = "Current announcements:<br><br>";
+
+            announcements.forEach((announcement, index) => {
+                reply += `${index + 1}. ${escapeHTML(announcement)}<br>`;
+            });
+
+            return reply;
+        }
+
+        function getOfficeHoursReply() {
+            return escapeHTML(getOfficeHours());
+        }
+
+        function sendMessage() {
+            const input = document.getElementById("userInput");
+            const message = input.value.trim();
+
+            if (message === "") {
+                return;
+            }
+
+            addMessage(message, "user");
+            input.value = "";
+
+            const lowerMessage = message.toLowerCase();
+
+            if (
+                lowerMessage.includes("clearance") &&
+                (
+                    lowerMessage.includes("requirement") ||
+                    lowerMessage.includes("requirements") ||
+                    lowerMessage.includes("need")
+                )
+            ) {
+                addMessage(formatAdminText(getBotInfo("clearance")), "bot");
+                return;
+            }
+
+            if (
+                lowerMessage.includes("certificate") &&
+                (
+                    lowerMessage.includes("requirement") ||
+                    lowerMessage.includes("requirements") ||
+                    lowerMessage.includes("need")
+                )
+            ) {
+                addMessage(formatAdminText(getBotInfo("certificate")), "bot");
+                return;
+            }
+
+            if (
+                lowerMessage.includes("blotter") ||
+                lowerMessage.includes("incident report") ||
+                lowerMessage.includes("report incident") ||
+                lowerMessage.includes("report an incident")
+            ) {
+                addMessage(formatAdminText(getBotInfo("blotter")), "bot");
+                return;
+            }
+
+            if (
+                lowerMessage.includes("clearance") &&
+                (
+                    lowerMessage.includes("valid") ||
+                    lowerMessage.includes("validity") ||
+                    lowerMessage.includes("expire") ||
+                    lowerMessage.includes("expiration") ||
+                    lowerMessage.includes("how long")
+                )
+            ) {
+                addMessage(formatAdminText(getBotInfo("validity")), "bot");
+                return;
+            }
+
+            if (
+                lowerMessage.includes("service") ||
+                lowerMessage.includes("services")
+            ) {
+                addMessage(formatAdminText(getBotInfo("services")), "bot");
+                return;
+            }
+
+            if (
+                lowerMessage.includes("announcement") ||
+                lowerMessage.includes("announcements") ||
+                lowerMessage.includes("update") ||
+                lowerMessage.includes("updates")
+            ) {
+                addMessage(getAnnouncementsReply(), "bot");
+                return;
+            }
+
+            if (
+                lowerMessage.includes("office hour") ||
+                lowerMessage.includes("office hours") ||
+                lowerMessage.includes("schedule") ||
+                lowerMessage.includes("open") ||
+                lowerMessage.includes("close")
+            ) {
+                addMessage(getOfficeHoursReply(), "bot");
+                return;
+            }
+
+            fetch("/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ message: message })
+            })
+            .then(response => response.json())
+            .then(data => {
+                addMessage(data.reply, "bot");
+            })
+            .catch(error => {
+                addMessage("Error: Cannot connect to the server.", "bot");
+            });
+        }
+
+        loadAdminData();
+    </script>
+
+</body>
+</html>
